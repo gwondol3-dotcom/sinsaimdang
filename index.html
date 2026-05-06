@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오죽헌 방탈출: 시간을 달리는 체험학습</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #e67e22;
+            --bg-color: #f5f6fa;
+            --box-bg: #ffffff;
+        }
+        
+        body {
+            font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #game-container {
+            background-color: var(--box-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        h1 {
+            color: var(--secondary-color);
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+
+        .story-text {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #555;
+        }
+
+        .question-box {
+            background-color: #ecf0f1;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--secondary-color);
+        }
+
+        button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            width: 80%;
+        }
+
+        button:hover {
+            background-color: #d35400;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #e74c3c;
+            min-height: 24px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--secondary-color);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .hint {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin-top: 10px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+    
+    <h1 id="stage-title">프롤로그</h1>
+    <div id="story" class="story-text">
+        대관령을 넘어 강릉으로 향하는 길, 갑자기 마법의 문이 열리며 오죽헌의 과거로 들어왔습니다!<br><br>
+        현실로 돌아가 내일 체험학습에 참여하려면, 오죽헌과 지폐 속에 숨겨진 3개의 비밀 자물쇠를 풀어야 합니다. 준비되었나요?
+    </div>
+    
+    <div id="question-container" style="display: none;">
+        <div class="question-box" id="question"></div>
+        <input type="text" id="answer-input" placeholder="정답을 입력하세요" autocomplete="off">
+        <br>
+        <button onclick="checkAnswer()" id="submit-btn">자물쇠 풀기</button>
+        <div class="hint" onclick="showHint()" id="hint-btn">힌트 보기</div>
+    </div>
+    
+    <button onclick="startGame()" id="start-btn">방탈출 시작하기</button>
+    <div id="message"></div>
+</div>
+
+<script>
+    const stages = [
+        {
+            title: "🔐 첫 번째 자물쇠 : 5,000원의 비밀",
+            story: "첫 번째 방에 도착했습니다. 책상 위에는 5,000원 지폐 한 장과 낡은 책이 놓여 있습니다.",
+            question: "이곳 오죽헌에서 태어난 조선시대의 훌륭한 학자이자, 5,000원 지폐의 주인공인 이 분의 이름은 무엇일까요?",
+            answers: ["이이", "율곡이이", "율곡"],
+            hint: "초성 힌트: ㅇㅇ"
+        },
+        {
+            title: "🔐 두 번째 자물쇠 : 50,000원의 비밀",
+            story: "철칵! 첫 번째 문이 열렸습니다. 두 번째 방에는 아름다운 포도와 벌레 그림(초충도)이 걸려있고, 50,000원 지폐가 있습니다.",
+            question: "율곡 이이의 어머니이자 조선 최고의 예술가입니다. 50,000원 지폐에 그려진 이 분의 이름은 무엇일까요?",
+            answers: ["신사임당", "사임당", "사임당신씨"],
+            hint: "초성 힌트: ㅅㅅㅇㄷ"
+        },
+        {
+            title: "🔐 세 번째 자물쇠 : 이름의 비밀",
+            story: "철칵! 이제 마지막 방입니다. 창밖으로 까만색 기둥을 가진 대나무들이 바람에 흔들리고 있습니다.",
+            question: "'오죽헌'이라는 이름은 집 주변에 '이것'이 많이 자라서 붙여진 이름입니다. 줄기가 까마귀처럼 검은색인 이 대나무의 이름은 무엇일까요?",
+            answers: ["오죽", "검은대나무", "까마귀대나무"],
+            hint: "초성 힌트: ㅇㅈ"
+        }
+    ];
+
+    let currentStage = -1;
+
+    const stageTitle = document.getElementById('stage-title');
+    const story = document.getElementById('story');
+    const questionContainer = document.getElementById('question-container');
+    const question = document.getElementById('question');
+    const answerInput = document.getElementById('answer-input');
+    const startBtn = document.getElementById('start-btn');
+    const message = document.getElementById('message');
+    const progress = document.getElementById('progress');
+    const hintBtn = document.getElementById('hint-btn');
+
+    // 엔터키 입력 지원
+    answerInput.addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            checkAnswer();
+        }
+    });
+
+    function startGame() {
+        currentStage = 0;
+        startBtn.style.display = 'none';
+        questionContainer.style.display = 'block';
+        updateStage();
+    }
+
+    function updateStage() {
+        const stage = stages[currentStage];
+        stageTitle.innerHTML = stage.title;
+        story.innerHTML = stage.story;
+        question.innerHTML = stage.question;
+        answerInput.value = '';
+        message.innerHTML = '';
+        hintBtn.innerHTML = '힌트 보기';
+        
+        // 진행률 업데이트
+        const progressPercentage = (currentStage / stages.length) * 100;
+        progress.style.width = `${progressPercentage}%`;
+        answerInput.focus();
+    }
+
+    function showHint() {
+        if(currentStage >= 0 && currentStage < stages.length) {
+            hintBtn.innerHTML = stages[currentStage].hint;
+        }
+    }
+
+    function checkAnswer() {
+        const userAnswer = answerInput.value.replace(/\s+/g, ''); // 공백 제거
+        const currentStageData = stages[currentStage];
+        
+        // 정답 배열과 비교 (공백 제거된 상태로)
+        const isCorrect = currentStageData.answers.some(ans => userAnswer === ans);
+
+        if (isCorrect) {
+            currentStage++;
+            if (currentStage < stages.length) {
+                updateStage();
+            } else {
+                gameClear();
+            }
+        } else {
+            message.innerHTML = "❌ 틀렸습니다. 다시 생각해 보세요!";
+            setTimeout(() => { message.innerHTML = ""; }, 2000);
+            answerInput.value = '';
+            answerInput.focus();
+        }
+    }
+
+    function gameClear() {
+        progress.style.width = '100%';
+        stageTitle.innerHTML = "🎉 탈출 성공! 🎉";
+        story.innerHTML = "축하합니다! 오죽헌의 모든 비밀을 풀고 현실로 돌아왔습니다.<br><br>내일 강릉 오죽헌과 화폐박물관에서 오늘 배운 인물들을 직접 찾아보세요!";
+        questionContainer.style.display = 'none';
+        message.innerHTML = "";
+    }
+</script>
+
+</body>
+</html>
